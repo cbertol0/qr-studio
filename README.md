@@ -1,60 +1,89 @@
-# QR·STUDIO
+# QR.STUDIO
 
-Generador de códigos QR personalizable — sin servidor, sin vencimiento, sin rastreo.
+Generador de codigos QR personalizable, local y sin vencimiento.
 
-![QR Studio](.github/preview.png)
+QR.STUDIO permite crear codigos QR para URL, texto libre, email y redes Wi-Fi directamente en el navegador. No usa servidor, no guarda datos y no genera enlaces intermedios: el QR descargado es una imagen estatica que no vence.
 
-## ✦ Características
+## Caracteristicas
 
-- **Sin vencimiento** — el QR es la imagen en sí, no un enlace de redirección
-- **100% local** — el código se genera en tu navegador, ningún dato sale a internet
-- **Alta resolución** — exportá PNG de hasta 4096×4096 px para impresión
-- **Múltiples tipos de contenido**: URL, texto libre, email (con asunto y cuerpo), Wi-Fi
-- **Personalización completa**: colores, nivel de corrección de errores, margen
-- **Descarga directa** o copiar al portapapeles
-- **Atajo de teclado**: Ctrl/Cmd+S para descargar
+- Generacion 100% local en el navegador.
+- Codigos QR sin vencimiento ni redirecciones.
+- Tipos de contenido: URL, texto, email y Wi-Fi.
+- Exportacion PNG en alta resolucion, hasta 4096 x 4096 px.
+- Copia de imagen al portapapeles cuando el navegador lo permite.
+- Correccion de errores configurable: L, M, Q y H.
+- Margen configurable para quiet zone.
+- Colores personalizables para QR y fondo.
+- Estilos decorativos mediante `qr-code-styling`:
+  - puntos clasicos, redondeados, dots, classy, classy redondeado y extra redondeado;
+  - esquinas cuadradas, redondeadas o circulares;
+  - centro de esquinas cuadrado o circular;
+  - degradado lineal o radial.
+- Atajo `Ctrl+S` / `Cmd+S` para descargar.
 
-## ↗ Demo en vivo
+## Demo
 
-[cbertol0.github.io/qr-studio](https://cbertol0.github.io/qr-studio) *(reemplazá con tu URL real)*
+Cuando GitHub Pages este activo, el sitio queda disponible en:
 
-## 🚀 Instalación en GitHub Pages
-
-1. **Clonar o forkear** este repositorio
-2. Ir a **Settings → Pages**
-3. En *Source*, seleccionar **main branch / root (/)** y guardar
-4. El sitio queda en `https://<tu-usuario>.github.io/<nombre-del-repo>`
-
-No requiere build ni dependencias — todo el procesamiento es del lado del cliente.
-
-## 🗂 Estructura
-
+```text
+https://cbertol0.github.io/qr-studio/
 ```
+
+## Instalacion en GitHub Pages
+
+1. Subi los archivos del proyecto al branch `main`.
+2. En GitHub, entra a **Settings > Pages**.
+3. En **Build and deployment**, selecciona **Deploy from a branch**.
+4. En **Branch**, elegi `main` y carpeta `/ (root)`.
+5. Guarda los cambios.
+
+No requiere build, npm, backend ni base de datos.
+
+## Archivos necesarios
+
+La version actual necesita estos archivos en la raiz del repositorio:
+
+```text
 qr-studio/
-└── index.html   ← todo el sitio (HTML + CSS + JS en un solo archivo)
+|-- index.html
+|-- qr-code-styling.js
+`-- README.md
 ```
 
-## 📦 Dependencia externa
+`qr-code-styling.js` esta incluido localmente para que el generador no dependa de un CDN externo.
 
-La única librería externa es **qrcode.js v1.5.3** cargada desde jsDelivr CDN:
+## Dependencia principal
 
+El renderizado avanzado de QR usa:
+
+```text
+qr-code-styling 1.9.2
+https://github.com/kozakdenys/qr-code-styling
 ```
-https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js
+
+La libreria se distribuye en este repo como archivo local:
+
+```text
+./qr-code-styling.js
 ```
 
-Para uso completamente offline, podés descargar ese archivo y servirlo localmente.
+## Recomendaciones para impresion
 
-## 🖨 Recomendaciones para impresión
-
-| Uso | Tamaño mínimo recomendado | Nivel EC |
-|---|---|---|
+| Uso | Tamano minimo recomendado | Nivel EC |
+|---|---:|---|
 | Folletos / flyers A5-A4 | 1024 px | M |
 | Carteles / banners | 2048 px | Q |
-| Con logo superpuesto | 2048-4096 px | H |
+| QR con estilos decorativos marcados | 2048 px | Q |
+| QR con alto contraste o uso critico | 2048-4096 px | H |
 
-El quiet zone (margen blanco) es obligatorio para que los lectores detecten el QR correctamente. Usá al menos el margen "Normal".
+Mantene suficiente contraste entre el QR y el fondo. El margen o quiet zone es importante para que los lectores detecten el codigo correctamente.
 
-## 📄 Licencia
+## Notas de escaneabilidad
 
-[Creative Commons BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/)  
-© Claudio Bertolin — Rosario, Argentina
+Los estilos decorativos pueden reducir la tolerancia de algunos lectores si se combinan con bajo contraste, poco margen o demasiado contenido. Para piezas impresas, conviene probar el QR con varios telefonos antes de mandar a imprimir.
+
+## Licencia
+
+[Creative Commons BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/)
+
+Copyright Claudio Bertolin - Rosario, Argentina
