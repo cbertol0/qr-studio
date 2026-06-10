@@ -5,10 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>QR·STUDIO — Generador sin vencimiento</title>
   <meta name="description" content="Generador de códigos QR gratuito, local y sin vencimiento. URL, texto, email y Wi-Fi.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232f80ed'/%3E%3Cpath fill='white' d='M12 12h16v16H12zm5 5v6h6v-6zm19-5h16v16H36zm5 5v6h6v-6zM12 36h16v16H12zm5 5v6h6v-6zm24-5h5v5h-5zm-5 5h5v5h-5zm10 5h6v6h-6zm-10 5h5v5h-5z'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-  <script src="./qrious.min.js"></script>
+  <script src="./qr-code-styling.js"></script>
   <style>
     :root {
       --bg:           #080d18;
@@ -34,7 +35,10 @@
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-    html { scroll-behavior: smooth; }
+    html {
+      scroll-behavior: smooth;
+      font-size: 116.667%;
+    }
 
     body {
       background: var(--bg);
@@ -421,11 +425,19 @@
         0 0 80px rgba(47,128,237,.06);
     }
 
-    #qr-canvas {
+    #qr-code {
       display: none;
       border-radius: 8px;
       max-width: 248px;
       max-height: 248px;
+    }
+
+    #qr-code canvas,
+    #qr-code svg {
+      display: block;
+      width: 248px;
+      height: 248px;
+      border-radius: 8px;
     }
 
     /* Scan line */
@@ -610,7 +622,9 @@
 
       .qr-frame { width: 220px; height: 220px; }
 
-      #qr-canvas { max-width: 208px; max-height: 208px; }
+      #qr-code { max-width: 208px; max-height: 208px; }
+      #qr-code canvas,
+      #qr-code svg { width: 208px; height: 208px; }
 
       .hero h1 { font-size: 1.6rem; }
     }
@@ -751,6 +765,54 @@
         </div>
       </div>
 
+      <div class="row-2">
+        <div class="field">
+          <label>Estilo de puntos</label>
+          <select id="qr-dots">
+            <option value="square">Clásico</option>
+            <option value="rounded">Redondeado</option>
+            <option value="dots">Puntos</option>
+            <option value="classy">Classy</option>
+            <option value="classy-rounded">Classy redondeado</option>
+            <option value="extra-rounded">Extra redondeado</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Marco de esquinas</label>
+          <select id="qr-corners">
+            <option value="square">Cuadrado</option>
+            <option value="extra-rounded">Redondeado</option>
+            <option value="dot">Circular</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row-2">
+        <div class="field">
+          <label>Centro de esquinas</label>
+          <select id="qr-corners-dot">
+            <option value="square">Cuadrado</option>
+            <option value="dot">Circular</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Degradado</label>
+          <select id="qr-gradient">
+            <option value="none">Sin degradado</option>
+            <option value="linear">Lineal</option>
+            <option value="radial">Radial</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Color secundario del degradado</label>
+        <div class="color-row">
+          <input type="color" id="col-grad" value="#2f80ed">
+          <span class="color-hex" id="val-grad">#2F80ED</span>
+        </div>
+      </div>
+
       <div class="field">
         <label>Tamaño de exportación (PNG)</label>
         <div class="range-wrap">
@@ -815,8 +877,8 @@
             <span>Ingresá contenido<br>para ver el QR</span>
           </div>
 
-          <!-- Canvas -->
-          <canvas id="qr-canvas"></canvas>
+          <!-- Styled QR -->
+          <div id="qr-code" aria-label="Vista previa del código QR"></div>
         </div>
 
         <!-- Meta -->
@@ -881,9 +943,8 @@
     toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
   }
 
-  // ── Build QR content string ──────────────────────────────────
   function qrLibraryReady() {
-    if (typeof QRious !== 'undefined') return true;
+    if (typeof QRCodeStyling !== 'undefined') return true;
     showToast('No se pudo cargar la libreria de QR', true);
     return false;
   }
@@ -893,6 +954,60 @@
     return Math.round(size * (margin / 56));
   }
 
+  let qrPreview = null;
+
+  function getStyleOptions(size, content) {
+    const ecLevel = $('ec-level').value;
+    const margin  = parseInt($('qr-margin').value);
+    const dark    = $('col-dark').value;
+    const light   = $('col-light').value;
+    const dots    = $('qr-dots').value;
+    const corners = $('qr-corners').value;
+    const cornerDot = $('qr-corners-dot').value;
+    const gradientType = $('qr-gradient').value;
+    const gradientColor = $('col-grad').value;
+
+    const dotsOptions = {
+      type: dots,
+      color: dark
+    };
+
+    if (gradientType !== 'none') {
+      dotsOptions.gradient = {
+        type: gradientType,
+        rotation: Math.PI / 4,
+        colorStops: [
+          { offset: 0, color: dark },
+          { offset: 1, color: gradientColor }
+        ]
+      };
+    }
+
+    return {
+      width: size,
+      height: size,
+      type: 'canvas',
+      data: content,
+      margin: getPadding(size, margin),
+      qrOptions: {
+        errorCorrectionLevel: ecLevel
+      },
+      dotsOptions,
+      cornersSquareOptions: {
+        type: corners,
+        color: dark
+      },
+      cornersDotOptions: {
+        type: cornerDot,
+        color: dark
+      },
+      backgroundOptions: {
+        color: light
+      }
+    };
+  }
+
+  // ── Build QR content string ──────────────────────────────────
   function getContent() {
     switch (activeType) {
       case 'url': {
@@ -931,14 +1046,15 @@
   function renderQR() {
     const content = getContent();
     const frame   = $('qr-frame');
-    const canvas  = $('qr-canvas');
+    const qrCode  = $('qr-code');
     const empty   = $('qr-empty');
     const meta    = $('qr-meta');
     const btnDl   = $('btn-dl');
     const btnCopy = $('btn-copy');
 
     if (!content) {
-      canvas.style.display = 'none';
+      qrCode.style.display = 'none';
+      qrCode.innerHTML = '';
       empty.style.display  = 'flex';
       frame.classList.remove('has-qr');
       meta.classList.remove('visible');
@@ -947,75 +1063,47 @@
       return;
     }
 
-    const ecLevel = $('ec-level').value;
-    const margin  = parseInt($('qr-margin').value);
-    const dark    = $('col-dark').value;
-    const light   = $('col-light').value;
-
     // Preview size: constrained to frame
     const previewSize = 248;
 
     if (!qrLibraryReady()) return;
 
     try {
-      new QRious({
-        element: canvas,
-        value: content,
-        size: previewSize,
-        padding: getPadding(previewSize, margin),
-        foreground: dark,
-        background: light,
-        level: ecLevel
-      });
+      qrCode.innerHTML = '';
+      qrPreview = new QRCodeStyling(getStyleOptions(previewSize, content));
+      qrPreview.append(qrCode);
     } catch {
       showToast('Contenido demasiado largo para un QR', true);
       return;
     }
 
-      canvas.style.display = 'block';
-      empty.style.display  = 'none';
-      frame.classList.add('has-qr');
-      btnDl.disabled = btnCopy.disabled = false;
-      hasQR = true;
+    qrCode.style.display = 'block';
+    empty.style.display  = 'none';
+    frame.classList.add('has-qr');
+    btnDl.disabled = btnCopy.disabled = false;
+    hasQR = true;
 
-      // Metadata
-      const bytes = new TextEncoder().encode(content).length;
-      const sizePx = parseInt($('qr-size').value);
-      meta.classList.add('visible');
-      meta.innerHTML =
-        `tipo: <b>${activeType}</b>  ·  ${bytes} bytes  ·  EC: <b>${ecLevel}</b><br>` +
-        `exportar: <b>${sizePx} × ${sizePx} px PNG</b>`;
+    // Metadata
+    const bytes = new TextEncoder().encode(content).length;
+    const sizePx = parseInt($('qr-size').value);
+    meta.classList.add('visible');
+    meta.innerHTML =
+      `tipo: <b>${activeType}</b>  ·  ${bytes} bytes  ·  EC: <b>${$('ec-level').value}</b><br>` +
+      `exportar: <b>${sizePx} × ${sizePx} px PNG</b>`;
   }
 
   // ── Download high-res PNG ────────────────────────────────────
-  function downloadPNG() {
+  async function downloadPNG() {
     if (!hasQR) return;
     const content  = getContent();
     const sizePx   = parseInt($('qr-size').value);
-    const ecLevel  = $('ec-level').value;
-    const margin   = parseInt($('qr-margin').value);
-    const dark     = $('col-dark').value;
-    const light    = $('col-light').value;
 
     if (!qrLibraryReady()) return;
 
-    const hiCanvas = document.createElement('canvas');
+    const styledQR = new QRCodeStyling(getStyleOptions(sizePx, content));
     try {
-      new QRious({
-        element: hiCanvas,
-        value: content,
-        size: sizePx,
-        padding: getPadding(sizePx, margin),
-        foreground: dark,
-        background: light,
-        level: ecLevel
-      });
-    } catch {
-      showToast('Error al generar PNG', true);
-      return;
-    }
-
-      const url  = hiCanvas.toDataURL('image/png');
+      const blob = await styledQR.getRawData('png');
+      const url = URL.createObjectURL(blob);
       const slug = content
         .replace(/^https?:\/\//i, '')
         .replace(/[^a-z0-9]/gi, '-')
@@ -1026,21 +1114,24 @@
       a.download = `qr-${slug}-${sizePx}px.png`;
       a.href = url;
       a.click();
+      URL.revokeObjectURL(url);
       showToast(`PNG descargado · ${sizePx} × ${sizePx} px`);
+    } catch {
+      showToast('Error al generar PNG', true);
+    }
   }
 
   // ── Copy to clipboard ────────────────────────────────────────
   function copyImage() {
     if (!hasQR) return;
-    $('qr-canvas').toBlob(async blob => {
-      try {
-        await navigator.clipboard.write([
-          new ClipboardItem({ 'image/png': blob })
-        ]);
-        showToast('Imagen copiada al portapapeles');
-      } catch {
-        showToast('Tu navegador no permite copiar imágenes', true);
-      }
+    if (!qrPreview) return;
+    qrPreview.getRawData('png').then(async blob => {
+      await navigator.clipboard.write([
+        new ClipboardItem({ 'image/png': blob })
+      ]);
+      showToast('Imagen copiada al portapapeles');
+    }).catch(() => {
+      showToast('Tu navegador no permite copiar imágenes', true);
     });
   }
 
@@ -1060,7 +1151,8 @@
   const liveInputs = [
     'in-url','in-text','in-email','in-email-sub','in-email-body',
     'in-ssid','in-wpass','in-wenc',
-    'col-dark','col-light',
+    'col-dark','col-light','col-grad',
+    'qr-dots','qr-corners','qr-corners-dot','qr-gradient',
     'ec-level','qr-margin','qr-size'
   ];
 
@@ -1077,6 +1169,9 @@
   });
   $('col-light').addEventListener('input', e => {
     $('val-light').textContent = e.target.value.toUpperCase();
+  });
+  $('col-grad').addEventListener('input', e => {
+    $('val-grad').textContent = e.target.value.toUpperCase();
   });
 
   // ── Size label ───────────────────────────────────────────────
