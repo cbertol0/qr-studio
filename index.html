@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8">
@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+  <script src="./qrious.min.js"></script>
   <style>
     :root {
       --bg:           #080d18;
@@ -882,6 +882,17 @@
   }
 
   // ── Build QR content string ──────────────────────────────────
+  function qrLibraryReady() {
+    if (typeof QRious !== 'undefined') return true;
+    showToast('No se pudo cargar la libreria de QR', true);
+    return false;
+  }
+
+  function getPadding(size, margin) {
+    if (margin <= 0) return 0;
+    return Math.round(size * (margin / 56));
+  }
+
   function getContent() {
     switch (activeType) {
       case 'url': {
@@ -944,16 +955,22 @@
     // Preview size: constrained to frame
     const previewSize = 248;
 
-    QRCode.toCanvas(canvas, content, {
-      width: previewSize,
-      margin: margin,
-      color: { dark, light },
-      errorCorrectionLevel: ecLevel
-    }, function (err) {
-      if (err) {
-        showToast('Contenido demasiado largo para un QR', true);
-        return;
-      }
+    if (!qrLibraryReady()) return;
+
+    try {
+      new QRious({
+        element: canvas,
+        value: content,
+        size: previewSize,
+        padding: getPadding(previewSize, margin),
+        foreground: dark,
+        background: light,
+        level: ecLevel
+      });
+    } catch {
+      showToast('Contenido demasiado largo para un QR', true);
+      return;
+    }
 
       canvas.style.display = 'block';
       empty.style.display  = 'none';
@@ -968,7 +985,6 @@
       meta.innerHTML =
         `tipo: <b>${activeType}</b>  ·  ${bytes} bytes  ·  EC: <b>${ecLevel}</b><br>` +
         `exportar: <b>${sizePx} × ${sizePx} px PNG</b>`;
-    });
   }
 
   // ── Download high-res PNG ────────────────────────────────────
@@ -981,14 +997,23 @@
     const dark     = $('col-dark').value;
     const light    = $('col-light').value;
 
+    if (!qrLibraryReady()) return;
+
     const hiCanvas = document.createElement('canvas');
-    QRCode.toCanvas(hiCanvas, content, {
-      width: sizePx,
-      margin: margin,
-      color: { dark, light },
-      errorCorrectionLevel: ecLevel
-    }, function (err) {
-      if (err) { showToast('Error al generar PNG', true); return; }
+    try {
+      new QRious({
+        element: hiCanvas,
+        value: content,
+        size: sizePx,
+        padding: getPadding(sizePx, margin),
+        foreground: dark,
+        background: light,
+        level: ecLevel
+      });
+    } catch {
+      showToast('Error al generar PNG', true);
+      return;
+    }
 
       const url  = hiCanvas.toDataURL('image/png');
       const slug = content
@@ -1002,7 +1027,6 @@
       a.href = url;
       a.click();
       showToast(`PNG descargado · ${sizePx} × ${sizePx} px`);
-    });
   }
 
   // ── Copy to clipboard ────────────────────────────────────────
@@ -1077,3 +1101,5 @@
 </script>
 </body>
 </html>
+
+
