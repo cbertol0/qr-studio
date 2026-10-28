@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light">
   <title>QR·STUDIO — Generador sin vencimiento</title>
   <meta name="description" content="Generador de códigos QR gratuito, local y sin vencimiento. URL, texto, email y Wi-Fi.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232f80ed'/%3E%3Cpath fill='white' d='M12 12h16v16H12zm5 5v6h6v-6zm19-5h16v16H36zm5 5v6h6v-6zM12 36h16v16H12zm5 5v6h6v-6zm24-5h5v5h-5zm-5 5h5v5h-5zm10 5h6v6h-6zm-10 5h5v5h-5z'/%3E%3C/svg%3E">
@@ -12,21 +13,22 @@
   <script src="./qr-code-styling.js"></script>
   <style>
     :root {
-      --bg:           #080d18;
-      --surface:      #0f1623;
-      --surface2:     #161f30;
-      --surface3:     #1c2840;
-      --border:       rgba(47, 128, 237, 0.18);
-      --border-hover: rgba(47, 128, 237, 0.5);
-      --accent:       #2f80ed;
-      --accent-hi:    #5b9eff;
-      --accent-glow:  rgba(47, 128, 237, 0.25);
-      --text:         #dce8f8;
-      --text-muted:   #4e6a8a;
-      --text-dim:     #7a9abb;
-      --success:      #34d399;
-      --warn:         #f59e0b;
-      --danger:       #f87171;
+      --bg:           #f4f7fb;
+      --surface:      #ffffff;
+      --surface2:     #f1f4f9;
+      --surface3:     #e6ecf4;
+      --border:       rgba(20, 45, 90, 0.12);
+      --border-hover: rgba(31, 111, 224, 0.5);
+      --accent:       #1f6fe0;
+      --accent-hi:    #2f80ed;
+      --accent-glow:  rgba(31, 111, 224, 0.18);
+      --text:         #14213d;
+      --text-muted:   #6b7a90;
+      --text-dim:     #42526a;
+      --success:      #059669;
+      --warn:         #d97706;
+      --danger:       #dc2626;
+      --shadow:       0 1px 2px rgba(20,45,90,.05), 0 4px 16px rgba(20,45,90,.06);
       --font:         'Space Grotesk', sans-serif;
       --mono:         'Space Mono', monospace;
       --r:            10px;
@@ -54,8 +56,8 @@
       position: fixed;
       inset: 0;
       background-image:
-        linear-gradient(rgba(47,128,237,.03) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(47,128,237,.03) 1px, transparent 1px);
+        linear-gradient(rgba(31,111,224,.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(31,111,224,.05) 1px, transparent 1px);
       background-size: 48px 48px;
       pointer-events: none;
       z-index: 0;
@@ -68,7 +70,7 @@
       left: -20vw;
       width: 80vw;
       height: 80vh;
-      background: radial-gradient(ellipse, rgba(47,128,237,.09) 0%, transparent 70%);
+      background: radial-gradient(ellipse, rgba(31,111,224,.08) 0%, transparent 70%);
       pointer-events: none;
       z-index: 0;
     }
@@ -78,7 +80,7 @@
       position: sticky;
       top: 0;
       z-index: 50;
-      background: rgba(8,13,24,.85);
+      background: rgba(255,255,255,.85);
       backdrop-filter: blur(16px);
       border-bottom: 1px solid var(--border);
       padding: 0 2rem;
@@ -106,7 +108,6 @@
       border-radius: 7px;
       display: grid;
       place-items: center;
-      box-shadow: 0 0 12px var(--accent-glow);
       flex-shrink: 0;
     }
 
@@ -197,6 +198,7 @@
       border: 1px solid var(--border);
       border-radius: var(--r);
       padding: 1.5rem;
+      box-shadow: var(--shadow);
     }
 
     .panel-label {
@@ -250,7 +252,7 @@
       background: var(--accent);
       color: #fff;
       font-weight: 600;
-      box-shadow: 0 0 12px var(--accent-glow);
+      box-shadow: 0 1px 4px rgba(31,111,224,.3);
     }
 
     /* ── Form fields ──────────────────────────────────────── */
@@ -296,13 +298,14 @@
 
     select {
       cursor: pointer;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%234e6a8a' stroke-width='2.5'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b7a90' stroke-width='2.5'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
       background-repeat: no-repeat;
       background-position: right 0.75rem center;
       padding-right: 2.25rem;
     }
 
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+    .panel > .row-2:last-child .field { margin-bottom: 0; }
 
     /* ── Color picker ─────────────────────────────────────── */
     .color-row {
@@ -322,7 +325,7 @@
     input[type="color"] {
       width: 30px;
       height: 30px;
-      border: 2px solid rgba(255,255,255,.12);
+      border: 1px solid rgba(20,45,90,.18);
       border-radius: 6px;
       cursor: pointer;
       padding: 0;
@@ -420,9 +423,8 @@
 
     .qr-frame.has-qr {
       box-shadow:
-        0 0 0 1px rgba(47,128,237,.3),
-        0 0 30px rgba(47,128,237,.15),
-        0 0 80px rgba(47,128,237,.06);
+        0 0 0 1px rgba(31,111,224,.25),
+        0 6px 24px rgba(31,111,224,.12);
     }
 
     #qr-code {
@@ -493,7 +495,7 @@
       text-align: center;
     }
 
-    .qr-empty svg { opacity: 0.2; }
+    .qr-empty svg { opacity: 0.3; }
 
     /* ── QR metadata ──────────────────────────────────────── */
     .qr-meta {
@@ -535,17 +537,17 @@
     .btn-primary {
       background: var(--accent);
       color: #fff;
-      box-shadow: 0 0 18px var(--accent-glow);
+      box-shadow: 0 2px 8px rgba(31,111,224,.25);
     }
     .btn-primary:hover:not(:disabled) {
       background: var(--accent-hi);
-      box-shadow: 0 0 28px rgba(47,128,237,.4);
+      box-shadow: 0 4px 14px rgba(31,111,224,.3);
       transform: translateY(-1px);
     }
     .btn-primary:active:not(:disabled) { transform: translateY(0); }
 
     .btn-ghost {
-      background: var(--surface2);
+      background: var(--surface);
       color: var(--text-dim);
       border: 1px solid var(--border);
     }
@@ -568,8 +570,8 @@
       bottom: 1.5rem;
       right: 1.5rem;
       z-index: 999;
-      background: var(--surface2);
-      border: 1px solid rgba(52,211,153,.4);
+      background: var(--surface);
+      border: 1px solid rgba(5,150,105,.35);
       color: var(--success);
       padding: 0.65rem 1rem;
       border-radius: 8px;
@@ -578,7 +580,7 @@
       display: flex;
       align-items: center;
       gap: 0.5rem;
-      box-shadow: 0 4px 24px rgba(0,0,0,.4);
+      box-shadow: 0 6px 24px rgba(20,45,90,.15);
       transform: translateY(80px);
       opacity: 0;
       transition: transform 0.3s var(--ease), opacity 0.3s;
@@ -821,7 +823,7 @@
         </div>
       </div>
 
-      <div class="row-2" style="margin-bottom: 1rem;">
+      <div class="row-2">
         <div class="field">
           <label>Corrección de errores</label>
           <select id="ec-level">
@@ -936,7 +938,7 @@
   function showToast(msg, isError = false) {
     const t = $('toast');
     $('toast-msg').textContent = msg;
-    t.style.borderColor = isError ? 'rgba(248,113,113,.4)' : 'rgba(52,211,153,.4)';
+    t.style.borderColor = isError ? 'rgba(220,38,38,.35)' : 'rgba(5,150,105,.35)';
     t.style.color = isError ? 'var(--danger)' : 'var(--success)';
     t.classList.add('show');
     clearTimeout(toastTimer);
