@@ -140,7 +140,8 @@
       grid-template-areas:
         "hero    hero"
         "content preview"
-        "appear  preview";
+        "appear  preview"
+        "a4      preview";
       column-gap: 1.75rem;
       row-gap: 1.25rem;
       align-items: start;
@@ -150,6 +151,7 @@
     .p-content   { grid-area: content; }
     .p-appear    { grid-area: appear; }
     .preview-col { grid-area: preview; position: sticky; top: 84px; }
+    .p-a4        { grid-area: a4; }
 
     /* ── Hero ─────────────────────────────────────────────── */
     .hero h1 {
@@ -471,8 +473,58 @@
     }
     .logo-thumb.has-img svg { display: none; }
 
-    .logo-info { flex: 1; min-width: 0; font-size: 0.88rem; font-weight: 600; color: var(--text-muted); }
+    .picker-btns { display: flex; flex-direction: column; gap: 0.35rem; }
+    .a4-controls select { font-size: 0.95rem; padding-left: 0.8rem; padding-right: 2rem; background-position: right 0.6rem center; }
+    .logo-info { flex: 1; min-width: 8rem; font-size: 0.88rem; font-weight: 600; color: var(--text-muted); }
     .logo-info b { display: block; color: var(--ink); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .logo-drop label.btn { margin: 0; }
+
+    /* ── Hoja A4 ──────────────────────────────────────────── */
+    .a4-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 210px;
+      gap: 1.25rem;
+      align-items: start;
+    }
+    .a4-preview-wrap {
+      position: sticky;
+      top: 84px;
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+    }
+    .a4-sheet {
+      aspect-ratio: 210 / 297;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+      box-shadow: 0 2px 4px rgba(20,45,90,.06), 0 14px 32px rgba(20,45,90,.14);
+    }
+    .a4-sheet canvas { display: block; width: 100%; height: 100%; }
+    .a4-caption { font-size: 0.8rem; font-weight: 600; color: var(--text-muted); text-align: center; }
+    .a4-preview-wrap .btn-primary { font-size: 1.02rem; padding: 0.85rem 1rem; }
+    .a4-preview-wrap .btn-ghost { width: 100%; }
+    .dl-heading {
+      width: 100%;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: -0.4rem;
+    }
+
+    #print-area { display: none; }
+
+    @media print {
+      @page { size: A4; margin: 0; }
+      html, body { background: #fff; }
+      body::before, header, main, footer, .toast { display: none !important; }
+      #print-area { display: block; }
+      #print-area img { display: block; width: 210mm; height: 297mm; }
+    }
 
     .visually-hidden {
       position: absolute !important;
@@ -773,10 +825,15 @@
     @media (max-width: 900px) {
       main {
         grid-template-columns: minmax(0, 1fr);
-        grid-template-areas: "hero" "content" "preview" "appear";
+        grid-template-areas: "hero" "content" "preview" "appear" "a4";
         padding: 1.75rem 1rem 3rem;
       }
       .preview-col { position: static; }
+    }
+
+    @media (max-width: 1100px) {
+      .a4-layout { grid-template-columns: minmax(0, 1fr); }
+      .a4-preview-wrap { position: static; max-width: 340px; width: 100%; margin: 0 auto; }
     }
 
     @media (max-width: 480px) {
@@ -968,18 +1025,19 @@
           <span id="qr-warn-msg"></span>
         </div>
 
+        <div class="dl-heading">Solo el QR (imagen)</div>
         <button class="btn btn-primary" id="btn-dl" disabled>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
             <path d="M12 15V3m0 12-4-4m4 4 4-4"/>
             <path d="M2 17l.621 2.485A2 2 0 004.561 21h14.878a2 2 0 001.94-1.515L22 17"/>
           </svg>
-          <span id="btn-dl-label">Descargar PNG</span>
+          <span id="btn-dl-label">Descargar QR en PNG</span>
         </button>
 
         <div class="btn-row">
           <button class="btn btn-ghost" id="btn-svg" disabled title="Vectorial: ideal para imprenta, se agranda sin perder calidad">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="m18 13-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="m2 2 7.586 7.586"/><circle cx="11" cy="11" r="2"/></svg>
-            SVG
+            QR en SVG
           </button>
           <button class="btn btn-ghost" id="btn-copy" disabled title="Copiar imagen al portapapeles">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
@@ -1079,15 +1137,7 @@
     <div class="sub-title">Logo en el centro (opcional)</div>
 
     <div class="field">
-      <div class="logo-drop" id="logo-drop">
-        <div class="logo-thumb" id="logo-thumb">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>
-        </div>
-        <div class="logo-info" id="logo-info"><b>Sin logo</b>PNG, JPG o SVG · arrastralo acá</div>
-        <label class="btn btn-ghost btn-sm" for="in-logo" style="margin:0">Elegir</label>
-        <button class="btn btn-ghost btn-sm is-hidden" id="btn-logo-clear" type="button">Quitar</button>
-        <input type="file" id="in-logo" class="visually-hidden" accept="image/png,image/jpeg,image/svg+xml,image/webp">
-      </div>
+      <div class="logo-drop" id="pick-center"></div>
     </div>
 
     <div class="field is-hidden" id="field-logo-size">
@@ -1131,12 +1181,104 @@
     </div>
   </section>
 
+  <!-- ── Step 4: hoja A4 ──────────────────────────────────── -->
+  <section class="panel p-a4" aria-labelledby="lbl-a4">
+    <div class="panel-label" id="lbl-a4"><span class="step">4</span>Hoja A4 para imprimir</div>
+
+    <div class="a4-layout">
+      <div class="a4-controls">
+        <div class="field">
+          <label for="a4-title">Título</label>
+          <textarea id="a4-title" rows="3" placeholder="Evaluación&#10;Maestras Jardineras&#10;2026"></textarea>
+          <div class="hint">Cada renglón que escribas es una línea del título.</div>
+        </div>
+
+        <div class="row-2">
+          <div class="field">
+            <label for="a4-title-size">Tamaño</label>
+            <select id="a4-title-size">
+              <option value="auto">Auto</option>
+              <option value="16">Muy grande</option>
+              <option value="13">Grande</option>
+              <option value="10.5">Mediano</option>
+              <option value="8">Chico</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="a4-title-color">Color</label>
+            <div class="color-row" data-for="a4-title-color">
+              <input type="color" id="a4-title-color" value="#222222">
+              <span class="color-hex" id="val-a4-title-color">#222222</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="row-2">
+          <div class="field">
+            <label for="a4-legend">Leyenda</label>
+            <select id="a4-legend">
+              <option value="none">Ninguna</option>
+              <option value="CON PUNTAJE">Con puntaje</option>
+              <option value="SIN PUNTAJE">Sin puntaje</option>
+              <option value="custom">Otro…</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="a4-qr-pct">QR (% del alto)</label>
+            <select id="a4-qr-pct">
+              <option value="30">30% · 8,9 cm</option>
+              <option value="35">35% · 10,4 cm</option>
+              <option value="40" selected>40% · 11,9 cm</option>
+              <option value="45">45% · 13,4 cm</option>
+              <option value="50">50% · 14,9 cm</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field is-hidden" id="field-a4-legend-text">
+          <label for="a4-legend-text">Texto de la leyenda</label>
+          <input type="text" id="a4-legend-text" placeholder="Ej.: SOLO PERSONAL AUTORIZADO" maxlength="40">
+        </div>
+
+        <label class="check-row is-hidden" for="a4-icon" id="row-a4-icon">
+          <input type="checkbox" id="a4-icon" checked> Mostrar el ícono ✱ junto a la leyenda
+        </label>
+
+        <div class="sub-title">Logos al pie de la hoja</div>
+        <div class="field">
+          <div class="label">Logo izquierdo</div>
+          <div class="logo-drop" id="pick-left"></div>
+        </div>
+        <div class="field">
+          <div class="label">Logo derecho</div>
+          <div class="logo-drop" id="pick-right"></div>
+        </div>
+        <div class="hint">El margen transparente o blanco de los logos se recorta solo, para que queden alineados al borde.</div>
+      </div>
+
+      <div class="a4-preview-wrap">
+        <div class="a4-sheet"><canvas id="a4-canvas" role="img" aria-label="Vista previa de la hoja A4"></canvas></div>
+        <div class="a4-caption">A4 · 300 dpi</div>
+        <button class="btn btn-primary" id="btn-pdf" disabled>
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M12 18v-6m0 6-3-3m3 3 3-3"/></svg>
+          Descargar PDF
+        </button>
+        <button class="btn btn-ghost" id="btn-print" disabled>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          Imprimir
+        </button>
+      </div>
+    </div>
+  </section>
+
 </main>
+
+<div id="print-area" aria-hidden="true"></div>
 
 <!-- ─── Footer ───────────────────────────────────────────────── -->
 <footer>
   <div class="foot-main">
-    <span class="foot-name">QR·STUDIO <span class="version">v2.0</span></span>
+    <span class="foot-name">QR·STUDIO <span class="version">v2.1</span></span>
     <span>Hecho por <b>Claudio Bertolin</b> · Rosario, Argentina</span>
   </div>
   <div class="foot-links">
@@ -1167,7 +1309,6 @@
   let toastTimer = null;
   let renderTimer = null;
   let logoData = null;      // data URL del logo
-  let logoName = '';
   let ecBeforeLogo = null;  // nivel EC que había antes de subir el logo
 
   // ── Toast ───────────────────────────────────────────────────
@@ -1343,6 +1484,7 @@
       $('qr-warn').classList.remove('visible');
       ['btn-dl', 'btn-svg', 'btn-copy'].forEach(id => $(id).disabled = true);
       hasQR = false;
+      scheduleSheet();
     };
 
     if (!content) { setEmpty(); return; }
@@ -1370,6 +1512,7 @@
     $('m-bytes').textContent = bytes + ' B';
     $('m-ec').textContent    = $('ec-level').value;
     updateWarnings(bytes);
+    scheduleSheet();
   }
 
   function scheduleRender() {
@@ -1380,11 +1523,12 @@
   // ── File helpers ────────────────────────────────────────────
   function slugify(content) {
     return content
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
       .replace(/^(https?:\/\/|mailto:|WIFI:)/i, '')
       .replace(/[^a-z0-9]/gi, '-')
       .replace(/-+/g, '-')
       .replace(/^-/, '')
-      .slice(0, 32)
+      .slice(0, 48)
       .replace(/-$/, '') || 'qr';
   }
 
@@ -1442,60 +1586,80 @@
     }
   }
 
-  // ── Logo ────────────────────────────────────────────────────
-  function setLogo(file) {
-    if (!file) return;
-    if (!/^image\/(png|jpeg|svg\+xml|webp)$/.test(file.type)) {
-      showToast('El logo tiene que ser PNG, JPG, SVG o WebP', true);
-      return;
+  // ── Selector de imágenes (logo central y logos del pie) ─────
+  const PICKER_EMPTY = '<b>Sin logo</b>PNG, JPG o SVG · arrastralo acá';
+  const PICKER_ICON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>';
+  let pickerSeq = 0;
+
+  function makePicker(root, note, onChange) {
+    const id = 'pick-file-' + (++pickerSeq);
+    root.innerHTML =
+      `<div class="logo-thumb">${PICKER_ICON}</div>` +
+      `<div class="logo-info">${PICKER_EMPTY}</div>` +
+      `<div class="picker-btns"><label class="btn btn-ghost btn-sm" for="${id}">Elegir</label>` +
+      `<button class="btn btn-ghost btn-sm is-hidden" type="button">Quitar</button></div>` +
+      `<input type="file" id="${id}" class="visually-hidden" accept="image/png,image/jpeg,image/svg+xml,image/webp">`;
+    const thumb = root.querySelector('.logo-thumb');
+    const info  = root.querySelector('.logo-info');
+    const clear = root.querySelector('button');
+    const input = root.querySelector('input');
+
+    function set(file) {
+      if (!file) return;
+      if (!/^image\/(png|jpeg|svg\+xml|webp)$/.test(file.type)) {
+        showToast('El logo tiene que ser PNG, JPG, SVG o WebP', true);
+        return;
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        showToast('El logo pesa más de 5 MB', true);
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        thumb.style.backgroundImage = `url("${reader.result}")`;
+        thumb.classList.add('has-img');
+        info.innerHTML = '';
+        const b = document.createElement('b');
+        b.textContent = file.name;
+        info.append(b, note);
+        clear.classList.remove('is-hidden');
+        onChange(reader.result);
+      };
+      reader.readAsDataURL(file);
     }
-    if (file.size > 3 * 1024 * 1024) {
-      showToast('El logo pesa más de 3 MB', true);
-      return;
+
+    function reset() {
+      input.value = '';
+      thumb.style.backgroundImage = '';
+      thumb.classList.remove('has-img');
+      info.innerHTML = PICKER_EMPTY;
+      clear.classList.add('is-hidden');
+      onChange(null);
     }
-    const reader = new FileReader();
-    reader.onload = () => {
-      logoData = reader.result;
-      logoName = file.name;
-      $('logo-thumb').style.backgroundImage = `url("${logoData}")`;
-      $('logo-thumb').classList.add('has-img');
-      $('logo-info').innerHTML = '';
-      const b = document.createElement('b');
-      b.textContent = logoName;
-      $('logo-info').append(b, 'Corrección subida a H');
-      $('btn-logo-clear').classList.remove('is-hidden');
-      $('field-logo-size').classList.remove('is-hidden');
+
+    input.addEventListener('change', e => set(e.target.files[0]));
+    clear.addEventListener('click', reset);
+    ['dragenter', 'dragover'].forEach(ev => root.addEventListener(ev, e => {
+      e.preventDefault(); root.classList.add('drag');
+    }));
+    ['dragleave', 'drop'].forEach(ev => root.addEventListener(ev, e => {
+      e.preventDefault(); root.classList.remove('drag');
+    }));
+    root.addEventListener('drop', e => set(e.dataTransfer.files[0]));
+  }
+
+  makePicker($('pick-center'), 'Corrección subida a H', data => {
+    logoData = data;
+    $('field-logo-size').classList.toggle('is-hidden', !data);
+    if (data) {
       if (ecBeforeLogo === null) ecBeforeLogo = $('ec-level').value;
       $('ec-level').value = 'H';
-      renderQR();
-    };
-    reader.readAsDataURL(file);
-  }
-
-  function clearLogo() {
-    logoData = null;
-    logoName = '';
-    $('in-logo').value = '';
-    $('logo-thumb').style.backgroundImage = '';
-    $('logo-thumb').classList.remove('has-img');
-    $('logo-info').innerHTML = '<b>Sin logo</b>PNG, JPG o SVG · arrastralo acá';
-    $('btn-logo-clear').classList.add('is-hidden');
-    $('field-logo-size').classList.add('is-hidden');
-    if (ecBeforeLogo !== null) { $('ec-level').value = ecBeforeLogo; ecBeforeLogo = null; }
+    } else if (ecBeforeLogo !== null) {
+      $('ec-level').value = ecBeforeLogo;
+      ecBeforeLogo = null;
+    }
     renderQR();
-  }
-
-  $('in-logo').addEventListener('change', e => setLogo(e.target.files[0]));
-  $('btn-logo-clear').addEventListener('click', clearLogo);
-
-  const drop = $('logo-drop');
-  ['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => {
-    e.preventDefault(); drop.classList.add('drag');
-  }));
-  ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => {
-    e.preventDefault(); drop.classList.remove('drag');
-  }));
-  drop.addEventListener('drop', e => setLogo(e.dataTransfer.files[0]));
+  });
 
   // ── Type tabs ───────────────────────────────────────────────
   document.querySelectorAll('.type-tab').forEach(tab => {
@@ -1600,11 +1764,325 @@
     document.querySelector('.shortcut-hint kbd').textContent = '⌘';
   }
 
+  // ── Hoja A4 ─────────────────────────────────────────────────
+  const A4W = 210, A4H = 297;          // mm
+  const PRINT_SCALE = 300 / 25.4;       // px por mm a 300 dpi
+  const sheetLogos = { left: null, right: null };
+  let sheetTimer = null;
+  let sheetJob = 0;
+
+  function loadImage(src) {
+    return new Promise((res, rej) => {
+      const img = new Image();
+      img.onload = () => res(img);
+      img.onerror = rej;
+      img.src = src;
+    });
+  }
+
+  // Recorta el margen transparente o blanco del logo
+  async function trimmedLogo(dataUrl) {
+    const img = await loadImage(dataUrl);
+    let w = img.naturalWidth || 1200, h = img.naturalHeight || 1200;
+    const k = Math.max(w, h) > 2400 ? 2400 / Math.max(w, h)
+            : Math.max(w, h) < 1200 ? 1200 / Math.max(w, h) : 1;
+    w = Math.max(1, Math.round(w * k));
+    h = Math.max(1, Math.round(h * k));
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    const ctx = c.getContext('2d');
+    ctx.drawImage(img, 0, 0, w, h);
+    const d = ctx.getImageData(0, 0, w, h).data;
+    let x0 = w, y0 = h, x1 = -1, y1 = -1;
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const i = (y * w + x) * 4;
+        if (d[i + 3] > 12 && !(d[i] > 245 && d[i + 1] > 245 && d[i + 2] > 245)) {
+          if (x < x0) x0 = x;
+          if (x > x1) x1 = x;
+          if (y < y0) y0 = y;
+          if (y > y1) y1 = y;
+        }
+      }
+    }
+    if (x1 < 0) return c;
+    const t = document.createElement('canvas');
+    t.width = x1 - x0 + 1;
+    t.height = y1 - y0 + 1;
+    t.getContext('2d').drawImage(c, x0, y0, t.width, t.height, 0, 0, t.width, t.height);
+    return t;
+  }
+
+  function fontsReady() {
+    if (!document.fonts) return Promise.resolve();
+    return Promise.all([
+      document.fonts.load('700 40px Raleway'),
+      document.fonts.load('800 40px Raleway')
+    ]).catch(() => {});
+  }
+
+  function wrapLines(ctx, text, maxW) {
+    const out = [];
+    text.split('\n').forEach(par => {
+      const words = par.trim().split(/\s+/).filter(Boolean);
+      if (!words.length) { out.push(''); return; }
+      let line = words[0];
+      for (let i = 1; i < words.length; i++) {
+        const t = line + ' ' + words[i];
+        if (ctx.measureText(t).width <= maxW) line = t;
+        else { out.push(line); line = words[i]; }
+      }
+      out.push(line);
+    });
+    while (out.length && out[out.length - 1] === '') out.pop();
+    while (out.length && out[0] === '') out.shift();
+    return out;
+  }
+
+  // Ícono ✱ como el de la hoja impresa: asterisco negro con trazo blanco adentro
+  function drawAsterisk(ctx, cx, cy, r, color) {
+    const angles = [90, 30, 150].map(a => a * Math.PI / 180);
+    const arms = (len, width, stroke) => {
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = width;
+      angles.forEach(a => {
+        const dx = Math.cos(a) * len, dy = Math.sin(a) * len;
+        ctx.beginPath();
+        ctx.moveTo(cx - dx, cy - dy);
+        ctx.lineTo(cx + dx, cy + dy);
+        ctx.stroke();
+      });
+    };
+    ctx.save();
+    ctx.lineCap = 'round';
+    arms(r * 0.64, r * 0.72, color);
+    arms(r * 0.6, r * 0.13, '#ffffff');
+    ctx.restore();
+  }
+
+  function getLegend() {
+    const v = $('a4-legend').value;
+    if (v === 'none') return null;
+    const text = (v === 'custom' ? $('a4-legend-text').value.trim() : v).toUpperCase();
+    return text ? { text, icon: $('a4-icon').checked } : null;
+  }
+
+  function sheetSide() {
+    return A4H * parseFloat($('a4-qr-pct').value) / 100;
+  }
+
+  async function getQrBitmap(px) {
+    const content = getContent();
+    if (!content) return null;
+    const blob = await new QRCodeStyling(getStyleOptions(px, content)).getRawData('png');
+    return createImageBitmap(blob);
+  }
+
+  // Dibuja la hoja completa. s = píxeles por milímetro
+  function drawSheet(canvas, s, qrImg) {
+    canvas.width  = Math.round(A4W * s);
+    canvas.height = Math.round(A4H * s);
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    const M = 20;                       // margen lateral
+    const ink = $('a4-title-color').value;
+    const maxW = (A4W - 2 * M) * s;
+
+    // Título
+    let titleBottom = 22;
+    const title = $('a4-title').value;
+    if (title.trim()) {
+      const mode = $('a4-title-size').value;
+      let fs = mode === 'auto' ? 15 : parseFloat(mode);
+      let lines;
+      for (;;) {
+        ctx.font = `700 ${fs * s}px Raleway, sans-serif`;
+        lines = wrapLines(ctx, title, maxW);
+        const tooWide = lines.some(l => ctx.measureText(l).width > maxW);
+        const tooMany = mode === 'auto' && lines.length > 4;
+        if ((!tooWide && !tooMany) || fs <= 6) break;
+        fs -= 0.5;
+      }
+      ctx.fillStyle = ink;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'alphabetic';
+      const lh = fs * 1.2;
+      let y = 24 + fs * 0.78;
+      lines.forEach(l => { ctx.fillText(l, (A4W / 2) * s, y * s); y += lh; });
+      titleBottom = y - lh + fs * 0.25;
+    }
+
+    // QR + leyenda, centrados entre el título y el pie
+    const side = sheetSide();
+    const legend = getLegend();
+    const legendH = legend ? 18 : 0;
+    const footerTop = A4H - 18 - 22;
+    const free = footerTop - titleBottom - side - legendH;
+    const qrTop = titleBottom + Math.max(8, free / 2);
+    const qrX = (A4W - side) / 2;
+
+    if (qrImg) {
+      ctx.drawImage(qrImg, qrX * s, qrTop * s, side * s, side * s);
+    } else {
+      ctx.fillStyle = '#f1f4f9';
+      ctx.fillRect(qrX * s, qrTop * s, side * s, side * s);
+      ctx.fillStyle = '#8b98ab';
+      ctx.font = `600 ${6 * s}px Raleway, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('El QR aparece acá', (A4W / 2) * s, (qrTop + side / 2) * s);
+    }
+
+    if (legend) {
+      const fs = 6.4;
+      ctx.font = `700 ${fs * s}px Raleway, sans-serif`;
+      const tw = ctx.measureText(legend.text).width / s;
+      const iconD = legend.icon ? fs * 1.3 : 0;
+      const gap = legend.icon ? fs * 0.5 : 0;
+      let x = (A4W - (iconD + gap + tw)) / 2;
+      const cy = qrTop + side + 11;
+      if (legend.icon) {
+        drawAsterisk(ctx, (x + iconD / 2) * s, cy * s, (iconD / 2) * s, ink);
+        x += iconD + gap;
+      }
+      ctx.fillStyle = ink;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(legend.text, x * s, (cy + fs * 0.04) * s);
+    }
+
+    // Logos al pie, uno en cada extremo, apoyados sobre la misma línea
+    const LW = 62, LH = 20, LB = A4H - 18;
+    ['left', 'right'].forEach(k => {
+      const lg = sheetLogos[k];
+      if (!lg) return;
+      const r = Math.min(LW / lg.width, LH / lg.height);
+      const w = lg.width * r, h = lg.height * r;
+      const lx = k === 'left' ? M : A4W - M - w;
+      ctx.drawImage(lg, lx * s, (LB - h) * s, w * s, h * s);
+    });
+  }
+
+  async function renderSheetPreview() {
+    const job = ++sheetJob;
+    const btns = ['btn-pdf', 'btn-print'];
+    btns.forEach(id => $(id).disabled = !hasQR);
+    await fontsReady();
+    const canvas = $('a4-canvas');
+    const s = Math.max(2, (canvas.clientWidth || 300) * (window.devicePixelRatio || 1) / A4W);
+    let qr = null;
+    try { if (hasQR) qr = await getQrBitmap(Math.round(sheetSide() * s)); } catch {}
+    if (job !== sheetJob) return;
+    drawSheet(canvas, s, qr);
+  }
+
+  function scheduleSheet() {
+    clearTimeout(sheetTimer);
+    sheetTimer = setTimeout(renderSheetPreview, 120);
+  }
+
+  async function renderSheetHiRes() {
+    await fontsReady();
+    const qr = await getQrBitmap(Math.round(sheetSide() * PRINT_SCALE));
+    const c = document.createElement('canvas');
+    drawSheet(c, PRINT_SCALE, qr);
+    return c;
+  }
+
+  function sheetFileName() {
+    const t = $('a4-title').value.trim().replace(/\s+/g, ' ');
+    return 'hoja-a4-' + slugify(t || getContent());
+  }
+
+  function loadJsPDF() {
+    if (window.jspdf) return Promise.resolve(window.jspdf);
+    return new Promise((res, rej) => {
+      const sc = document.createElement('script');
+      sc.src = './jspdf.umd.min.js';
+      sc.onload = () => res(window.jspdf);
+      sc.onerror = rej;
+      document.head.appendChild(sc);
+    });
+  }
+
+  async function downloadPDF() {
+    if (!hasQR || !qrLibraryReady()) return;
+    const btn = $('btn-pdf');
+    btn.disabled = true;
+    try {
+      const [lib, canvas] = await Promise.all([loadJsPDF(), renderSheetHiRes()]);
+      const doc = new lib.jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4', compress: true });
+      doc.setProperties({
+        title: $('a4-title').value.trim().replace(/\s+/g, ' ') || 'Código QR',
+        creator: 'QR·STUDIO'
+      });
+      doc.addImage(canvas, 'PNG', 0, 0, A4W, A4H, undefined, 'FAST');
+      doc.save(sheetFileName() + '.pdf');
+      showToast('PDF A4 descargado');
+    } catch (e) {
+      console.warn(e);
+      showToast('No se pudo generar el PDF', true);
+    } finally {
+      btn.disabled = !hasQR;
+    }
+  }
+
+  async function printSheet() {
+    if (!hasQR || !qrLibraryReady()) return;
+    try {
+      const canvas = await renderSheetHiRes();
+      const area = $('print-area');
+      area.innerHTML = '';
+      const img = new Image();
+      img.alt = '';
+      img.src = canvas.toDataURL('image/png');
+      area.appendChild(img);
+      await img.decode();
+      window.print();
+    } catch {
+      showToast('No se pudo preparar la impresión', true);
+    }
+  }
+
+  makePicker($('pick-left'), 'Margen recortado', async data => {
+    sheetLogos.left = data ? await trimmedLogo(data) : null;
+    scheduleSheet();
+  });
+  makePicker($('pick-right'), 'Margen recortado', async data => {
+    sheetLogos.right = data ? await trimmedLogo(data) : null;
+    scheduleSheet();
+  });
+
+  function syncLegend() {
+    const v = $('a4-legend').value;
+    $('field-a4-legend-text').classList.toggle('is-hidden', v !== 'custom');
+    $('row-a4-icon').classList.toggle('is-hidden', v === 'none');
+  }
+  $('a4-legend').addEventListener('change', syncLegend);
+
+  $('a4-title-color').addEventListener('input', e => {
+    $('val-a4-title-color').textContent = e.target.value.toUpperCase();
+  });
+
+  ['a4-title', 'a4-title-size', 'a4-title-color', 'a4-legend', 'a4-legend-text', 'a4-icon', 'a4-qr-pct']
+    .forEach(id => {
+      $(id).addEventListener('input', scheduleSheet);
+      $(id).addEventListener('change', scheduleSheet);
+    });
+
+  $('btn-pdf').addEventListener('click', downloadPDF);
+  $('btn-print').addEventListener('click', printSheet);
+  window.addEventListener('resize', scheduleSheet);
+
   // ── Init ────────────────────────────────────────────────────
   syncHex();
   syncGradient();
   syncSize();
   syncWifiPass();
+  syncLegend();
+  scheduleSheet();
 })();
 </script>
 </body>

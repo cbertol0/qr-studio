@@ -17,6 +17,8 @@ QR.STUDIO permite crear codigos QR para URL, texto libre, email y redes Wi-Fi di
 - Validacion de URL y email.
 - Wi-Fi con opcion de red oculta.
 - Copia de imagen al portapapeles (1024 px) cuando el navegador lo permite.
+- Hoja A4 para imprimir: titulo en Raleway, QR al 30-50% del alto de la hoja, leyenda "Con puntaje" / "Sin puntaje" (o texto propio) con icono, y dos logos al pie.
+- Exportacion de la hoja A4 en PDF (300 dpi) e impresion directa.
 - Correccion de errores configurable: L, M, Q y H.
 - Margen configurable para quiet zone.
 - Colores personalizables para QR y fondo.
@@ -53,10 +55,11 @@ La version actual necesita estos archivos en la raiz del repositorio:
 qr-studio/
 |-- index.html
 |-- qr-code-styling.js
+|-- jspdf.umd.min.js
 `-- README.md
 ```
 
-`qr-code-styling.js` esta incluido localmente para que el generador no dependa de un CDN externo.
+`qr-code-styling.js` y `jspdf.umd.min.js` (jsPDF 2.5.1, para el PDF de la hoja A4) estan incluidos localmente para que el generador no dependa de un CDN externo.
 
 ## Dependencia principal
 
