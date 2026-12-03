@@ -10,7 +10,13 @@ QR.STUDIO permite crear codigos QR para URL, texto libre, email y redes Wi-Fi di
 - Codigos QR sin vencimiento ni redirecciones.
 - Tipos de contenido: URL, texto, email y Wi-Fi.
 - Exportacion PNG en alta resolucion, hasta 4096 x 4096 px.
-- Copia de imagen al portapapeles cuando el navegador lo permite.
+- Exportacion SVG vectorial, ideal para imprenta.
+- Logo propio en el centro del QR (PNG, JPG, SVG o WebP), con correccion H automatica.
+- Combinaciones de color rapidas.
+- Avisos de escaneabilidad: poco contraste, QR invertido, sin margen, demasiado contenido.
+- Validacion de URL y email.
+- Wi-Fi con opcion de red oculta.
+- Copia de imagen al portapapeles (1024 px) cuando el navegador lo permite.
 - Correccion de errores configurable: L, M, Q y H.
 - Margen configurable para quiet zone.
 - Colores personalizables para QR y fondo.
